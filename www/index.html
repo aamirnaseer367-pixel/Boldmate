@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Boldmate</title><script src="https://js.puter.com/v2/"></script>
+<style>
+body{margin:0;font-family:Arial;background:#0b1020;color:#fff}
+header{padding:16px;font-size:24px;font-weight:bold;background:#151b33}
+#chat{padding:14px 14px 170px}
+.msg{background:#1d2547;padding:12px;border-radius:14px;margin:10px 0;white-space:pre-wrap}
+.me{background:#2563eb;margin-left:40px}
+img,video{max-width:100%;border-radius:14px;margin-top:8px}
+#bar{position:fixed;bottom:0;left:0;right:0;background:#151b33;padding:10px}
+#modes{display:flex;gap:6px;overflow:auto;margin-bottom:8px}
+button{border:0;border-radius:20px;padding:10px 14px;background:#2a335e;color:#fff}
+button.on{background:#f59e0b;color:#000}
+#row{display:flex;gap:8px}
+#txt{flex:1;padding:13px;border-radius:20px;border:0;font-size:16px}
+#send{background:#22c55e;color:#000;font-weight:bold}
+</style></head><body>
+<header>Boldmate AI</header>
+<div id="chat"><div class="msg">Assalam o Alaikum! Main Boldmate hoon. Chat, Image, Video, Voice, App sab yahan.</div></div>
+<div id="bar">
+<div id="modes">
+<button class="on" onclick="setMode('chat',this)">Chat</button>
+<button onclick="setMode('image',this)">Image</button>
+<button onclick="setMode('video',this)">Video</button>
+<button onclick="setMode('voice',this)">Voice</button>
+<button onclick="setMode('app',this)">App/Game</button>
+</div>
+<div id="row"><input id="txt" placeholder="Yahan likho..."><button id="send" onclick="go()">Bhejo</button></div>
+</div>
+<script>
+let mode='chat';
+function setMode(m,b){mode=m;document.querySelectorAll('#modes button').forEach(x=>x.classList.remove('on'));b.classList.add('on')}
+function add(t,c=''){let d=document.createElement('div');d.className='msg '+c;d.innerHTML=t;chat.appendChild(d);scrollTo(0,document.body.scrollHeight);return d}
+async function go(){
+let q=txt.value.trim();if(!q)return;txt.value='';add(q,'me');
+let wait=add('Ban raha hai...');
+try{
+if(mode=='image'){
+let url='https://image.pollinations.ai/prompt/'+encodeURIComponent(q)+'?width=1024&height=1024&seed='+Date.now();
+wait.innerHTML='Image tayyar hai<img src="'+url+'">';
+}else if(mode=='video'){
+let scenes=q.split('.').filter(x=>x.trim());
+wait.innerHTML='Video ke scene ban rahe hain: '+scenes.length;
+for(let s of scenes){
+let url='https://image.pollinations.ai/prompt/'+encodeURIComponent(s+', cinematic')+'?width=1280&height=720&seed='+Date.now();
+add(s+'<img src="'+url+'">');
+}
+add('Scene tayyar hain. Asli video jorna agla step hai.');
+}else if(mode=='voice'){
+let mood=q.includes('!')?'khushi ya ghussa':q.includes('?')?'sawal':'aam';
+wait.textContent='Awaz ban rahi hai. Mood: '+mood;
+let u=new SpeechSynthesisUtterance(q);u.lang='ur-PK';speechSynthesis.speak(u);
+}else{
+let prompt=mode=='app'?'Sirf mukammal HTML code do, koi lambi baat nahi. App/Game: '+q:'Sirf zaroori jawab do, lambi baat nahi. Sawal: '+q;
+let r=await puter.ai.chat(prompt);
+wait.textContent=r.toString();
+}
+}catch(e){wait.textContent='Masla aa gaya, dobara koshish karo.'}
+}
+txt.addEventListener('keydown',e=>{if(e.key=='Enter')go()});
+</script></body></html>
