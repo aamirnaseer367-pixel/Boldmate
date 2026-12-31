@@ -1,0 +1,49 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Boldmate</title>
+<style>
+body{margin:0;font-family:Arial;background:#0b1020;color:#fff}header{padding:16px;font-size:26px;font-weight:bold}header span{color:#f59e0b}
+#chat{padding:14px 14px 210px}.msg{background:#1d2547;padding:12px;border-radius:14px;margin:10px 0;white-space:pre-wrap;word-break:break-word}.me{background:#2563eb;margin-left:40px}
+img,iframe{max-width:100%;width:100%;border-radius:12px}iframe{height:440px;background:#fff;border:0}
+#bar{position:fixed;bottom:0;left:0;right:0;background:#111936;padding:10px}#modes{display:flex;gap:6px;overflow:auto;padding-bottom:8px}
+button{border:0;border-radius:20px;padding:10px 14px;background:#26305c;color:#fff;white-space:nowrap}button.on{background:#f59e0b;color:#000;font-weight:bold}
+#row{display:flex;gap:8px}input{flex:1;padding:13px;border-radius:24px;border:0;font-size:16px}#send{background:#f59e0b;color:#000;font-weight:bold}a{color:#fbbf24;font-weight:bold}
+</style></head><body>
+<header>Bold<span>mate</span> AI</header><div id="chat"><div class="msg ">سلام بھائی ❤ میں Boldmate ہوں۔ بات، تصویر، ویڈیو، آواز یا گیم، جو چاہو لکھو۔</div><div class="msg me">Salam</div><div class="msg ">نہیں ہوا بھائی، دوبارہ کوشش کرو: جواب نہیں آیا</div><div class="msg me">Salam</div><div class="msg ">نہیں ہوا بھائی، دوبارہ کوشش کرو: جواب نہیں آیا</div></div>
+<div id="bar"><div id="modes">
+<button data-m="chat" class="on">💬 بات</button><button data-m="image">🖼 تصویر</button><button data-m="video">🎬 ویڈیو</button><button data-m="voice">🔊 آواز</button><button data-m="game">🎮 گیم/ایپ</button><button id="keys">🔑 کیز</button><button id="self">📱 Boldmate APK</button>
+</div><div id="row"><input id="in" placeholder="لکھو..."><button id="send">بھیجو</button></div></div>
+<script>
+let mode="chat",lastGame="",lastName="game";
+const chat=document.getElementById("chat"),inp=document.getElementById("in");
+const add=(t,c="")=>{let d=document.createElement("div");d.className="msg "+c;d.innerHTML=t;chat.appendChild(d);scrollTo(0,1e9);return d};
+document.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{mode=b.dataset.m;document.querySelectorAll("[data-m]").forEach(x=>x.classList.remove("on"));b.classList.add("on")});
+document.getElementById("keys").onclick=()=>{let k=prompt("Agnes key",localStorage.agnes||"");if(k!==null)localStorage.agnes=k.trim();k=prompt("ZAI key",localStorage.zai||"");if(k!==null)localStorage.zai=k.trim();add("کیز محفوظ ہو گئیں 🔑")};
+add("سلام بھائی ❤ میں Boldmate ہوں۔ بات، تصویر، ویڈیو، آواز یا گیم، جو چاہو لکھو۔");
+async function ai(p){let r=await fetch("https://text.pollinations.ai/"+encodeURIComponent(p));if(!r.ok)throw "جواب نہیں آیا";return await r.text()}
+const pic=p=>"https://image.pollinations.ai/prompt/"+encodeURIComponent(p)+"?width=768&height=768&seed="+Math.floor(Math.random()*99999);
+function speak(t){let u=new SpeechSynthesisUtterance(t);u.lang=/[\u0600-\u06FF]/.test(t)?"ur-PK":"en-US";
+if(/😂|ہاہا|مذاق|funny/i.test(t)){u.pitch=1.4;u.rate=1.1}else if(/😢|دکھ|اداس|sad/i.test(t)){u.pitch=.7;u.rate=.85}else if(/😡|غصہ|angry/i.test(t)){u.pitch=.6;u.rate=1.15}
+speechSynthesis.cancel();speechSynthesis.speak(u)}
+async function build(html,name){let d=add(name+" کے APK اور AAB بن رہے ہیں... 3 سے 6 منٹ ⏳");
+try{let r=await fetch("https://boldmate-build.aamirnaseer367.workers.dev",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({html,name})});
+let j=await r.json();if(!j.id)throw j.error||"error";
+let t=setInterval(async()=>{try{let q=await(await fetch("https://boldmate-build.aamirnaseer367.workers.dev?id="+j.id)).json();
+if(q.done){clearInterval(t);d.innerHTML="تیار ہے بھائی 🎉<br>"+q.files.map(f=>'<a href="'+f.url+'">⬇ '+f.name+"</a>").join("<br>")}}catch(e){}},15000);
+}catch(e){d.textContent="APK نہیں بنا: "+(e.message||JSON.stringify(e))}}
+window.buildAPK=()=>build(lastGame,lastName);
+document.getElementById("self").onclick=()=>build("<!DOCTYPE html>"+document.documentElement.outerHTML,"Boldmate");
+async function go(){let t=inp.value.trim();if(!t)return;inp.value="";add(t,"me");let d=add("بن رہا ہے... ⏳");
+try{
+if(mode=="chat"){d.textContent=await ai("جواب مختصر اور ضروری دو، اسی زبان میں جس میں سوال ہے: "+t)}
+else if(mode=="voice"){d.textContent=t;speak(t)}
+else if(mode=="image"){d.innerHTML='<img src="'+pic(t)+'">'}
+else if(mode=="video"){let s=t.split(/[۔.\n]/).filter(x=>x.trim()).slice(0,5);if(!s.length)s=[t];
+d.innerHTML=s.map(x=>'<img src="'+pic("same characters, cinematic scene: "+x+" | story: "+t)+'">').join("");speak(t)}
+else if(mode=="game"){lastName=t.replace(/[^a-z0-9 ]/gi,"").trim().split(" ")[0]||"game";
+let code=await ai("Make one complete single-file HTML game/app, mobile touch controls, no external files, only HTML code no explanation: "+t);
+code=code.replace(/```html|```/g,"").trim();lastGame=code;
+d.innerHTML='<iframe sandbox="allow-scripts"></iframe><br><button onclick="buildAPK()">📱 APK + AAB بناؤ</button>';
+d.querySelector("iframe").srcdoc=code}
+}catch(e){d.textContent="نہیں ہوا بھائی، دوبارہ کوشش کرو: "+(e.message||e)}}
+document.getElementById("send").onclick=go;inp.onkeydown=e=>{if(e.key=="Enter")go()};
+</script>
+</body></html>
