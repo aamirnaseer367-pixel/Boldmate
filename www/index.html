@@ -1,69 +1,48 @@
-<!DOCTYPE html>
-<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Boldmate</title><script src="https://js.puter.com/v2/"></script>
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Boldmate</title><script src="https://js.puter.com/v2/"></script>
 <style>
-body{margin:0;font-family:Arial;background:#0b1220;color:#fff}
-header{padding:16px;font-size:26px;font-weight:bold}
-header span{color:#f59e0b}
-#chat{padding:14px 14px 190px}
-.msg{background:#1d2547;padding:12px;border-radius:16px;margin:10px 0;white-space:pre-wrap;word-break:break-word}
-.me{background:#2563eb;margin-left:40px}
-img,video,iframe{max-width:100%;width:100%;border:0;border-radius:14px}
-iframe{height:420px;background:#fff}
-#bar{position:fixed;bottom:0;left:0;right:0;background:#111827;padding:10px}
-#modes{display:flex;gap:6px;overflow:auto;margin-bottom:8px}
-button{border:0;border-radius:20px;padding:10px 14px;background:#374151;color:#fff}
-button.on{background:#f59e0b;color:#000;font-weight:bold}
-#row{display:flex;gap:8px}
-#txt{flex:1;padding:13px;border-radius:20px;border:0;font-size:16px}
-#send{background:#22c55e;color:#000;font-weight:bold}
-small{color:#9ca3af}
+body{margin:0;font-family:Arial;background:#0b1020;color:#fff}header{padding:16px;font-size:26px;font-weight:bold}header span{color:#f59e0b}
+#chat{padding:14px 14px 210px}.msg{background:#1d2547;padding:12px;border-radius:14px;margin:10px 0;white-space:pre-wrap;word-break:break-word}.me{background:#2563eb;margin-left:40px}
+img,video,iframe{max-width:100%;width:100%;border-radius:12px}iframe{height:440px;background:#fff;border:0}
+#bar{position:fixed;bottom:0;left:0;right:0;background:#111936;padding:10px}#modes{display:flex;gap:6px;overflow:auto;padding-bottom:8px}
+button{border:0;border-radius:20px;padding:10px 14px;background:#26305c;color:#fff;white-space:nowrap}button.on{background:#f59e0b;color:#000;font-weight:bold}
+#row{display:flex;gap:8px}input{flex:1;padding:13px;border-radius:24px;border:0;font-size:16px}#send{background:#f59e0b;color:#000;font-weight:bold}
+a{color:#fbbf24;font-weight:bold}
 </style></head><body>
-<header>Bold<span>mate</span> <small>AI</small></header>
-<div id="chat"><div class="msg">Assalam o Alaikum bhai! Main Boldmate hoon. Neeche mode chuno: Baat, Tasveer, Awaz, Game, Video.</div></div>
-<div id="bar">
-<div id="modes">
-<button class="on" onclick="setMode('chat',this)">💬 Baat</button>
-<button onclick="setMode('image',this)">🖼 Tasveer</button>
-<button onclick="setMode('voice',this)">🔊 Awaz</button>
-<button onclick="setMode('game',this)">🎮 Game</button>
-<button onclick="setMode('video',this)">🎬 Video</button>
-</div>
-<div id="row"><input id="txt" placeholder="Likho bhai..."><button id="send" onclick="go()">Bhejo</button></div>
-</div>
+<header>Bold<span>mate</span> AI</header><div id="chat"></div>
+<div id="bar"><div id="modes">
+<button data-m="chat" class="on">💬 بات</button><button data-m="image">🖼 تصویر</button><button data-m="video">🎬 ویڈیو</button><button data-m="voice">🔊 آواز</button><button data-m="game">🎮 گیم/ایپ</button><button id="keys">🔑 کیز</button>
+</div><div id="row"><input id="in" placeholder="لکھو..."><button id="send">بھیجو</button></div></div>
 <script>
-let mode='chat',lastGame='';
-const chat=document.getElementById('chat'),txt=document.getElementById('txt');
-function setMode(m,b){mode=m;document.querySelectorAll('#modes button').forEach(x=>x.classList.remove('on'));b.classList.add('on');txt.focus()}
-function add(t,me){let d=document.createElement('div');d.className='msg'+(me?' me':'');d.textContent=t;chat.appendChild(d);window.scrollTo(0,document.body.scrollHeight);return d}
-async function go(){
- let q=txt.value.trim();if(!q)return;txt.value='';add(q,1);
- let wait=add('Ban raha hai bhai... rukna nahi, bas thora sa ⏳');
- try{
-  if(mode=='image'){
-   let img=await puter.ai.txt2img(q);wait.textContent='';wait.appendChild(img);
-  }else if(mode=='voice'){
-   let rate=1,pitch=1;
-   if(/haha|mazak|funny|😂/.test(q)){rate=1.15;pitch=1.3}
-   if(/dukh|sad|rona|😢/.test(q)){rate=.8;pitch=.8}
-   if(/gussa|angry|😡/.test(q)){rate=1.1;pitch=.7}
-   let u=new SpeechSynthesisUtterance(q);u.rate=rate;u.pitch=pitch;speechSynthesis.speak(u);
-   wait.textContent='🔊 Awaz chala di bhai.';
-  }else if(mode=='game'){
-   let r=await puter.ai.chat('Make one complete playable HTML game in one file, only code, no explanation. Mobile touch buttons. Game: '+q);
-   let code=r.message.content.replace(/```html|```/g,'');lastGame=code;
-   wait.textContent='🎮 Game tayyar bhai, neeche khelo:';
-   let f=document.createElement('iframe');f.srcdoc=code;wait.appendChild(f);
-   let b=document.createElement('button');b.textContent='⬇ Game Download';b.onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([code],{type:'text/html'}));a.download='game.html';a.click()};wait.appendChild(b);
-  }else if(mode=='video'){
-   let r=await puter.ai.chat('Is kahani ko 10,10 second ke scenes mein todo, har scene alag line, sirf scene likho: '+q);
-   wait.textContent='🎬 Scenes tayyar:\n'+r.message.content+'\n\nVideo banane wala hissa agle step mein jurega bhai.';
-  }else{
-   let r=await puter.ai.chat('Tum Boldmate ho. Chhota, saaf jawab do, lambi baat nahi. User ki zuban mein jawab do. Sawal: '+q);
-   wait.textContent=r.message.content;
-  }
- }catch(e){wait.textContent='Bhai masla aya, dobara Bhejo dabao.'}
- window.scrollTo(0,document.body.scrollHeight);
-}
-txt.addEventListener('keydown',e=>{if(e.key=='Enter')go()});
+let mode="chat",lastGame="",lastName="game";
+const chat=document.getElementById("chat"),inp=document.getElementById("in");
+const add=(t,c="")=>{let d=document.createElement("div");d.className="msg "+c;d.innerHTML=t;chat.appendChild(d);scrollTo(0,1e9);return d};
+document.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{mode=b.dataset.m;document.querySelectorAll("[data-m]").forEach(x=>x.classList.remove("on"));b.classList.add("on")});
+document.getElementById("keys").onclick=()=>{let k=prompt("Agnes key",localStorage.agnes||"");if(k!==null)localStorage.agnes=k.trim();k=prompt("ZAI key",localStorage.zai||"");if(k!==null)localStorage.zai=k.trim();add("کیز محفوظ ہو گئیں 🔑")};
+add("سلام بھائی ❤ میں Boldmate ہوں۔ بات، تصویر، ویڈیو، آواز یا گیم، جو چاہو لکھو۔");
+async function ai(p){let r=await puter.ai.chat(p);return r?.message?.content||r?.text||String(r)}
+function speak(t){let u=new SpeechSynthesisUtterance(t);u.lang=/[\u0600-\u06FF]/.test(t)?"ur-PK":"en-US";
+if(/😂|ہاہا|مذاق|funny/i.test(t)){u.pitch=1.4;u.rate=1.1}else if(/😢|دکھ|اداس|sad/i.test(t)){u.pitch=.7;u.rate=.85}else if(/😡|غصہ|angry/i.test(t)){u.pitch=.6;u.rate=1.15}
+speechSynthesis.cancel();speechSynthesis.speak(u)}
+async function buildAPK(){if(!lastGame)return;let d=add("APK اور AAB بن رہے ہیں... 3 سے 6 منٹ ⏳");
+try{let r=await fetch("https://boldmate-build.aamirnaseer367.workers.dev",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({html:lastGame,name:lastName})});
+let j=await r.json();if(!j.id)throw j.error||"error";
+let t=setInterval(async()=>{let q=await(await fetch("https://boldmate-build.aamirnaseer367.workers.dev?id="+j.id)).json();
+if(q.done){clearInterval(t);d.innerHTML="تیار ہے بھائی 🎉<br>"+q.files.map(f=>'<a href="'+f.url+'">⬇ '+f.name+"</a>").join("<br>")}},15000);
+}catch(e){d.textContent="APK نہیں بنا: "+e}}
+async function go(){let t=inp.value.trim();if(!t)return;inp.value="";add(t,"me");let d=add("بن رہا ہے... ⏳");
+try{
+if(mode=="chat"){d.textContent=await ai("جواب مختصر اور ضروری دو، اسی زبان میں جس میں سوال ہے: "+t)}
+else if(mode=="voice"){d.textContent=t;speak(t)}
+else if(mode=="image"){let im=await puter.ai.txt2img(t);d.innerHTML="";d.appendChild(im)}
+else if(mode=="video"){let scenes=t.split(/[۔.\n]/).filter(x=>x.trim()).slice(0,5);if(!scenes.length)scenes=[t];
+d.textContent="کردار اور سین بن رہے ہیں... 🎬";
+let imgs=await Promise.all(scenes.map(s=>puter.ai.txt2img("same characters, cinematic scene: "+s+" | story: "+t).catch(()=>null)));
+d.innerHTML="";imgs.filter(Boolean).forEach(im=>d.appendChild(im));speak(t)}
+else if(mode=="game"){lastName=t.replace(/[^a-z0-9 ]/gi,"").trim().split(" ")[0]||"game";
+let code=await ai("Make one complete single-file HTML game/app, mobile touch controls, no external files, only HTML code no explanation: "+t);
+code=code.replace(/```html|```/g,"").trim();lastGame=code;
+d.innerHTML='<iframe sandbox="allow-scripts"></iframe><br><button onclick="buildAPK()">📱 APK + AAB بناؤ</button>';
+d.querySelector("iframe").srcdoc=code}
+}catch(e){d.textContent="نہیں ہوا بھائی، دوبارہ کوشش کرو: "+(e.message||e)}}
+document.getElementById("send").onclick=go;inp.onkeydown=e=>{if(e.key=="Enter")go()};
 </script></body></html>
