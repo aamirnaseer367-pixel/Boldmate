@@ -1,0 +1,11 @@
+<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1">
+<body style="font-family:sans-serif;background:#111;color:#fff;padding:20px">
+<h2>Boldmate Multiplayer Test</h2><div id="s">Connecting...</div><pre id="o"></pre>
+<script>
+let n=prompt('Apna naam likho')||'Player';
+let w=new WebSocket('wss://boldmate-game.aamirnaseer367.workers.dev/room/test1?name='+encodeURIComponent(n));
+w.onopen=()=>s.textContent='Connected: '+n;
+w.onmessage=e=>o.textContent+=e.data+'\n';
+w.onerror=()=>s.textContent='Error';
+w.onclose=()=>s.textContent='Band ho gaya';
+</script>
