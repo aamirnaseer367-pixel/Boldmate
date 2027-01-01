@@ -10,7 +10,7 @@
 async function go(){
  a.textContent="سوچ رہا ہے...";
  try{
-  let r=await fetch("https://api.z.ai/api/paas/v4/chat/completions",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+k.value.trim()},body:JSON.stringify({model:"glm-4.5-flash",messages:[{role:"system",content:"آپ اردو میں جواب دیں۔ بندے کو آپ کہیں، تم نہ کہیں۔ Roman Urdu میں جواب صرف تب دیں جب بندہ خود کہے۔"},{role:"user",content:q.value}]})});
+  let r=await fetch("https://boldmate-game.aamirnaseer367.workers.dev/zai",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({key:k.value.trim(),question:q.value})});
   let d=await r.json();
   a.textContent=d.choices?.[0]?.message?.content||JSON.stringify(d);
  }catch(e){a.textContent="غلطی: "+e}
