@@ -1,0 +1,18 @@
+<!DOCTYPE html><html lang="ur" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ZAI Test</title>
+<body style="font-family:sans-serif;padding:16px;background:#111;color:#fff">
+<h2>ZAI Test</h2>
+<input id="k" type="password" placeholder="اپنی ZAI کی یہاں چپکاؤ" style="width:100%;padding:12px;margin:8px 0">
+<input id="q" placeholder="سوال لکھو" style="width:100%;padding:12px;margin:8px 0">
+<button onclick="go()" style="width:100%;padding:14px">بھیجو</button>
+<p id="a" style="white-space:pre-wrap;line-height:1.8"></p>
+<script>
+async function go(){
+ a.textContent="سوچ رہا ہے...";
+ try{
+  let r=await fetch("https://api.z.ai/api/paas/v4/chat/completions",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+k.value.trim()},body:JSON.stringify({model:"glm-4.5-flash",messages:[{role:"system",content:"آپ اردو میں جواب دیں۔ بندے کو آپ کہیں، تم نہ کہیں۔ Roman Urdu میں جواب صرف تب دیں جب بندہ خود کہے۔"},{role:"user",content:q.value}]})});
+  let d=await r.json();
+  a.textContent=d.choices?.[0]?.message?.content||JSON.stringify(d);
+ }catch(e){a.textContent="غلطی: "+e}
+}
+</script></body></html>
