@@ -1,48 +1,32 @@
-<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Boldmate</title>
-<style>
-body{margin:0;font-family:Arial;background:#0b1020;color:#fff}header{padding:16px;font-size:26px;font-weight:bold}header span{color:#f59e0b}
-#chat{padding:14px 14px 210px}.msg{background:#1d2547;padding:12px;border-radius:14px;margin:10px 0;white-space:pre-wrap;word-break:break-word}.me{background:#2563eb;margin-left:40px}
-img,iframe{max-width:100%;width:100%;border-radius:12px}iframe{height:440px;background:#fff;border:0}
-#bar{position:fixed;bottom:0;left:0;right:0;background:#111936;padding:10px}#modes{display:flex;gap:6px;overflow:auto;padding-bottom:8px}
-button{border:0;border-radius:20px;padding:10px 14px;background:#26305c;color:#fff;white-space:nowrap}button.on{background:#f59e0b;color:#000;font-weight:bold}
-#row{display:flex;gap:8px}input{flex:1;padding:13px;border-radius:24px;border:0;font-size:16px}#send{background:#f59e0b;color:#000;font-weight:bold}a{color:#fbbf24;font-weight:bold}
-</style></head><body>
-<header>Bold<span>mate</span> AI</header><div id="chat"></div>
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Boldmate AI</title>
+<style>body{margin:0;font-family:Arial;background:#0b1020;color:#fff}header{padding:16px;font-size:24px;font-weight:bold}header span{color:#35d07f}#chat{padding:14px 14px 230px}.msg{background:#1a2340;padding:12px;border-radius:14px;margin:10px 0;white-space:pre-wrap;word-break:break-word}.me{background:#14532d}img,iframe{max-width:100%;width:100%;border:0;border-radius:12px}iframe{height:420px;background:#fff}#bar{position:fixed;bottom:0;left:0;right:0;background:#111827;padding:10px}button{border:0;border-radius:20px;padding:11px 14px;background:#24304d;color:#fff}#modes{display:flex;gap:6px;overflow:auto;margin-bottom:8px}#modes .on{background:#35d07f;color:#000}#row{display:flex;gap:8px}input{flex:1;padding:13px;border-radius:20px;border:0}#login{position:fixed;inset:0;background:#0b1020;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;z-index:9}#login button{background:#fff;color:#000;font-weight:bold}#user{font-size:13px;color:#9fb3d9;padding:0 16px}</style>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+</head><body>
+<div id="login"><h1>Bold<span style="color:#35d07f">mate</span> AI</h1><p>Chat, Game, Image, Video sab ek jagah</p><button onclick="googleLogin()">Continue with Google</button><button onclick="guestLogin()">Continue as Guest</button></div>
+<header>Bold<span>mate</span> AI</header><div id="user"></div><div id="chat"></div>
 <div id="bar"><div id="modes">
-<button data-m="chat" class="on">💬 بات</button><button data-m="image">🖼 تصویر</button><button data-m="video">🎬 ویڈیو</button><button data-m="voice">🔊 آواز</button><button data-m="game">🎮 گیم/ایپ</button><button id="keys">🔑 کیز</button><button id="self">📱 Boldmate APK</button>
-</div><div id="row"><input id="in" placeholder="لکھو..."><button id="send">بھیجو</button></div></div>
+<button data-m="chat" class="on">💬 Chat</button><button data-m="game">🎮 Game</button><button data-m="image">🖼 Image</button><button data-m="video">🎬 Video</button><button onclick="logout()">Logout</button>
+</div><div id="row"><input id="in" placeholder="Likho ya bolo..."><button onclick="voice()">🎤</button><button onclick="send()">➤</button></div></div>
 <script>
-let mode="chat",lastGame="",lastName="game";
+firebase.initializeApp({apiKey:"AIzaSyAf_J0dFIsPcU6Ybp2oi62JJOLiZE2oD_U",authDomain:"boldmate.firebaseapp.com",projectId:"boldmate",storageBucket:"boldmate.firebasestorage.app",messagingSenderId:"765791457507",appId:"1:765791457507:web:dc6e42dcdc46658c21f5d6",measurementId:"G-40RSKF8SCW"});
+const auth=firebase.auth(),db=firebase.firestore();let mode="chat",me=null;
 const chat=document.getElementById("chat"),inp=document.getElementById("in");
-const add=(t,c="")=>{let d=document.createElement("div");d.className="msg "+c;d.innerHTML=t;chat.appendChild(d);scrollTo(0,1e9);return d};
-document.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{mode=b.dataset.m;document.querySelectorAll("[data-m]").forEach(x=>x.classList.remove("on"));b.classList.add("on")});
-document.getElementById("keys").onclick=()=>{let k=prompt("Agnes key",localStorage.agnes||"");if(k!==null)localStorage.agnes=k.trim();k=prompt("ZAI key",localStorage.zai||"");if(k!==null)localStorage.zai=k.trim();add("کیز محفوظ ہو گئیں 🔑")};
-add("سلام بھائی ❤ میں Boldmate ہوں۔ بات، تصویر، ویڈیو، آواز یا گیم، جو چاہو لکھو۔");
-async function ai(p){let r=await fetch("https://text.pollinations.ai/"+encodeURIComponent(p));if(!r.ok)throw "جواب نہیں آیا";return await r.text()}
-const pic=p=>"https://image.pollinations.ai/prompt/"+encodeURIComponent(p)+"?width=768&height=768&seed="+Math.floor(Math.random()*99999);
-function speak(t){let u=new SpeechSynthesisUtterance(t);u.lang=/[\u0600-\u06FF]/.test(t)?"ur-PK":"en-US";
-if(/😂|ہاہا|مذاق|funny/i.test(t)){u.pitch=1.4;u.rate=1.1}else if(/😢|دکھ|اداس|sad/i.test(t)){u.pitch=.7;u.rate=.85}else if(/😡|غصہ|angry/i.test(t)){u.pitch=.6;u.rate=1.15}
-speechSynthesis.cancel();speechSynthesis.speak(u)}
-async function build(html,name){let d=add(name+" کے APK اور AAB بن رہے ہیں... 3 سے 6 منٹ ⏳");
-try{let r=await fetch("https://boldmate-build.aamirnaseer367.workers.dev",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({html,name})});
-let j=await r.json();if(!j.id)throw j.error||"error";
-let t=setInterval(async()=>{try{let q=await(await fetch("https://boldmate-build.aamirnaseer367.workers.dev?id="+j.id)).json();
-if(q.done){clearInterval(t);d.innerHTML="تیار ہے بھائی 🎉<br>"+q.files.map(f=>'<a href="'+f.url+'">⬇ '+f.name+"</a>").join("<br>")}}catch(e){}},15000);
-}catch(e){d.textContent="APK نہیں بنا: "+(e.message||JSON.stringify(e))}}
-window.buildAPK=()=>build(lastGame,lastName);
-document.getElementById("self").onclick=()=>build("<!DOCTYPE html>"+document.documentElement.outerHTML,"Boldmate");
-async function go(){let t=inp.value.trim();if(!t)return;inp.value="";add(t,"me");let d=add("بن رہا ہے... ⏳");
+function add(t,c=""){let d=document.createElement("div");d.className="msg "+c;d.innerHTML=t;chat.appendChild(d);scrollTo(0,document.body.scrollHeight);return d}
+function googleLogin(){auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(e=>alert(e.message))}
+function guestLogin(){auth.signInAnonymously().catch(e=>alert(e.message))}
+function logout(){auth.signOut()}
+auth.onAuthStateChanged(u=>{me=u;document.getElementById("login").style.display=u?"none":"flex";document.getElementById("user").textContent=u?("Hello "+(u.displayName||"Guest")):"";if(u&&!chat.children.length)add("Assalam o Alaikum! Main Boldmate AI hoon. Chat karo, ya Game, Image, Video banao.");if(u)db.collection("users").doc(u.uid).set({name:u.displayName||"Guest",email:u.email||"",time:Date.now()},{merge:true})});
+document.querySelectorAll("#modes button[data-m]").forEach(b=>b.onclick=()=>{mode=b.dataset.m;document.querySelectorAll("#modes button").forEach(x=>x.classList.remove("on"));b.classList.add("on")});
+async function ai(p){let r=await fetch("https://text.pollinations.ai/"+encodeURIComponent(p));return await r.text()}
+async function send(){let q=inp.value.trim();if(!q)return;inp.value="";add(q,"me");let wait=add("Boldmate soch raha hai...");
 try{
-if(mode=="chat"){d.textContent=await ai("جواب مختصر اور ضروری دو، اسی زبان میں جس میں سوال ہے: "+t)}
-else if(mode=="voice"){d.textContent=t;speak(t)}
-else if(mode=="image"){d.innerHTML='<img src="'+pic(t)+'">'}
-else if(mode=="video"){let s=t.split(/[۔.\n]/).filter(x=>x.trim()).slice(0,5);if(!s.length)s=[t];
-d.innerHTML=s.map(x=>'<img src="'+pic("same characters, cinematic scene: "+x+" | story: "+t)+'">').join("");speak(t)}
-else if(mode=="game"){lastName=t.replace(/[^a-z0-9 ]/gi,"").trim().split(" ")[0]||"game";
-let code=await ai("Make one complete single-file HTML game/app, mobile touch controls, no external files, only HTML code no explanation: "+t);
-code=code.replace(/```html|```/g,"").trim();lastGame=code;
-d.innerHTML='<iframe sandbox="allow-scripts"></iframe><br><button onclick="buildAPK()">📱 APK + AAB بناؤ</button>';
-d.querySelector("iframe").srcdoc=code}
-}catch(e){d.textContent="نہیں ہوا بھائی، دوبارہ کوشش کرو: "+(e.message||e)}}
-document.getElementById("send").onclick=go;inp.onkeydown=e=>{if(e.key=="Enter")go()};
+if(mode=="image"){wait.innerHTML='<img src="https://image.pollinations.ai/prompt/'+encodeURIComponent(q)+'">'}
+else if(mode=="video"){wait.textContent="Video queue me lag gaya hai. Abhi image preview bana raha hoon:";wait.innerHTML+='<br><img src="https://image.pollinations.ai/prompt/'+encodeURIComponent(q+' cinematic')+'">'}
+else if(mode=="game"){let code=await ai("Make one complete playable HTML game in one file, only HTML code no explanation, mobile touch controls, multiplayer room link https://boldmate-game.aamirnaseer367.workers.dev/ if needed. Game idea: "+q);code=code.replace(/```html|```/g,"");let id="game"+Date.now();if(me)db.collection("games").doc(id).set({owner:me.uid,idea:q,code:code,time:Date.now()});wait.innerHTML="Game tayyar hai 🎮<br>";let f=document.createElement("iframe");f.srcdoc=code;wait.appendChild(f)}
+else{wait.textContent=await ai("You are Boldmate AI, friendly, reply in same language as user, Roman Urdu if user uses Roman Urdu. User: "+q)}
+}catch(e){wait.textContent="Net slow hai, dobara bhejo. "+e.message}}
+inp.onkeydown=e=>{if(e.key=="Enter")send()};
+function voice(){let R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R)return alert("Voice is browser me nahi hai");let r=new R();r.lang="ur-PK";r.onresult=e=>{inp.value=e.results[0][0].transcript;send()};r.start()}
 </script></body></html>
