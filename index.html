@@ -1,0 +1,44 @@
+<script>
+const API_KEY="AIzaSyAf_J0dFIsPcU6Ybp2oi62JJOLiZE2oD_U";
+const SENDER_ID="765791457507";
+const APP_ID="1:765791457507:web:dc6e42dcdc46658c21f5d6";
+</script>
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BoldMate</title>
+<style>
+body{margin:0;font-family:sans-serif;background:#0b0b12;color:#fff;text-align:center;padding:40px 20px}
+button,input{width:100%;max-width:380px;padding:16px;margin:8px auto;display:block;border-radius:30px;font-size:17px}
+button{background:#fff;font-weight:bold}
+input{background:#171724;color:#fff}
+#msg{color:#ffcc66}
+</style></head><body>
+<h1>BoldMate</h1><p id="msg"></p>
+<div id="login">
+<button onclick="googleLogin()">Continue with Google</button>
+<input id="email" type="email" placeholder="Email">
+<input id="pass" type="password" placeholder="Password">
+<button onclick="emailLogin()">Continue with Email</button>
+<button onclick="guestLogin()">Continue as Guest</button>
+</div>
+<div id="home" style="display:none">
+<h2 id="welcome"></h2>
+<button onclick="logout()">Logout</button>
+</div>
+<script type="module">
+import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import{getAuth,GoogleAuthProvider,signInWithRedirect,getRedirectResult,signInWithEmailAndPassword,createUserWithEmailAndPassword,signInAnonymously,onAuthStateChanged,signOut}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+const app=initializeApp({apiKey:API_KEY,authDomain:"boldmate.firebaseapp.com",projectId:"boldmate",storageBucket:"boldmate.firebasestorage.app",messagingSenderId:SENDER_ID,appId:APP_ID});
+const auth=getAuth(app);
+getRedirectResult(auth).catch(e=>msg.textContent=e.message);
+window.googleLogin=()=>signInWithRedirect(auth,new GoogleAuthProvider());
+window.emailLogin=async()=>{try{await signInWithEmailAndPassword(auth,email.value,pass.value)}catch(e){try{await createUserWithEmailAndPassword(auth,email.value,pass.value)}catch(x){msg.textContent=x.message}}};
+window.guestLogin=async()=>{try{await signInAnonymously(auth)}catch(e){msg.textContent=e.message}};
+window.logout=()=>signOut(auth);
+onAuthStateChanged(auth,u=>{
+login.style.display=u?"none":"block";
+home.style.display=u?"block":"none";
+if(u)welcome.textContent="Welcome "+(u.displayName||u.email||"Guest");
+});
+</script></body></html>
