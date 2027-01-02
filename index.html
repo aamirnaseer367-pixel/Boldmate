@@ -28,11 +28,10 @@ input{background:#171724;color:#fff}
 </div>
 <script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import{getAuth,GoogleAuthProvider,signInWithRedirect,getRedirectResult,signInWithEmailAndPassword,createUserWithEmailAndPassword,signInAnonymously,onAuthStateChanged,signOut}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import{getAuth,GoogleAuthProvider,signInWithPopup,signInWithEmailAndPassword,createUserWithEmailAndPassword,signInAnonymously,onAuthStateChanged,signOut}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 const app=initializeApp({apiKey:API_KEY,authDomain:"boldmate.firebaseapp.com",projectId:"boldmate",storageBucket:"boldmate.firebasestorage.app",messagingSenderId:SENDER_ID,appId:APP_ID});
 const auth=getAuth(app);
-getRedirectResult(auth).catch(e=>msg.textContent=e.message);
-window.googleLogin=()=>signInWithRedirect(auth,new GoogleAuthProvider());
+window.googleLogin=async()=>{try{await signInWithPopup(auth,new GoogleAuthProvider())}catch(e){msg.textContent=e.message}};
 window.emailLogin=async()=>{try{await signInWithEmailAndPassword(auth,email.value,pass.value)}catch(e){try{await createUserWithEmailAndPassword(auth,email.value,pass.value)}catch(x){msg.textContent=x.message}}};
 window.guestLogin=async()=>{try{await signInAnonymously(auth)}catch(e){msg.textContent=e.message}};
 window.logout=()=>signOut(auth);
