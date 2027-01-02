@@ -2,11 +2,13 @@
 const API_KEY="AIzaSyAf_J0dFIsPcU6Ybp2oi62JJOLiZE2oD_U";
 const SENDER_ID="765791457507";
 const APP_ID="1:765791457507:web:dc6e42dcdc46658c21f5d6";
+const GOOGLE_CLIENT_ID="765791457507-890u8otmeh098k2ooqrf8kff5sv3j2nm.apps.googleusercontent.com";
 </script>
 <!DOCTYPE html>
 <html><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>BoldMate</title>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
 <style>
 body{margin:0;font-family:sans-serif;background:#0b0b12;color:#fff;text-align:center;padding:40px 20px}
 button,input{width:100%;max-width:380px;padding:16px;margin:8px auto;display:block;border-radius:30px;font-size:17px}
@@ -28,10 +30,24 @@ input{background:#171724;color:#fff}
 </div>
 <script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import{getAuth,GoogleAuthProvider,signInWithPopup,signInWithEmailAndPassword,createUserWithEmailAndPassword,signInAnonymously,onAuthStateChanged,signOut}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import{getAuth,GoogleAuthProvider,signInWithCredential,signInWithEmailAndPassword,createUserWithEmailAndPassword,signInAnonymously,onAuthStateChanged,signOut}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 const app=initializeApp({apiKey:API_KEY,authDomain:"boldmate.firebaseapp.com",projectId:"boldmate",storageBucket:"boldmate.firebasestorage.app",messagingSenderId:SENDER_ID,appId:APP_ID});
 const auth=getAuth(app);
-window.googleLogin=async()=>{try{await signInWithPopup(auth,new GoogleAuthProvider())}catch(e){msg.textContent=e.message}};
+window.googleLogin=()=>{
+msg.textContent="Google khul raha hai...";
+const client=google.accounts.oauth2.initTokenClient({
+client_id:GOOGLE_CLIENT_ID,
+scope:"openid email profile",
+callback:async(r)=>{
+if(r.error){msg.textContent=r.error;return}
+try{
+const cred=GoogleAuthProvider.credential(null,r.access_token);
+await signInWithCredential(auth,cred);
+}catch(e){msg.textContent=e.message}
+}
+});
+client.requestAccessToken();
+};
 window.emailLogin=async()=>{try{await signInWithEmailAndPassword(auth,email.value,pass.value)}catch(e){try{await createUserWithEmailAndPassword(auth,email.value,pass.value)}catch(x){msg.textContent=x.message}}};
 window.guestLogin=async()=>{try{await signInAnonymously(auth)}catch(e){msg.textContent=e.message}};
 window.logout=()=>signOut(auth);
